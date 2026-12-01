@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe de Ciberseguridad – Diciembre 2026 | Exxalink S.A.S.</title>
+<meta name="description" content="Informe de ciberseguridad de Exxalink: resumen de las vulnerabilidades críticas de 2026 (PHP2Shell, Node.js, Java4Shell, GitLab, LiteLLM) y recomendaciones para proteger tu hosting.">
+<meta name="robots" content="index, follow">
+
+<!-- Enlace al favicon -->
+<link rel="icon" type="image/png" href="favicon.png">
+
+<link rel="stylesheet" type="text/css" href="css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="css/bootstrap-slider.min.css">
+<link rel="stylesheet" type="text/css" href="css/fontawesome-all.min.css">
+<link rel="stylesheet" type="text/css" href="css/slick.css">
+<link rel="stylesheet" type="text/css" href="css/style.css">
+<link rel="stylesheet" type="text/css" href="css/custom.css">
+<link rel="stylesheet" type="text/css" href="css/modern.css?v=8">
+
+<style>
+/* Estilos del informe (scoped .ciber-*) */
+.ciber-wrap{ max-width:900px; margin:0 auto; }
+.ciber-meta{ color:#64748b; font-size:14px; margin:-6px 0 26px; }
+.ciber-lead{ font-size:17px; line-height:1.7; color:#334155; }
+.ciber-tldr{ background:#f1f6fd; border:1px solid #dce7f7; border-left:4px solid #1877e6; border-radius:12px; padding:18px 22px; margin:24px 0 34px; }
+.ciber-tldr h4{ margin:0 0 10px; color:#0f1b2d; }
+.ciber-tldr ul{ margin:0; padding-left:20px; }
+.ciber-tldr li{ margin:6px 0; color:#334155; }
+.ciber-card{ background:#fff; border:1px solid #e6ecf4; border-radius:14px; padding:22px 24px; margin:18px 0; box-shadow:0 8px 24px rgba(15,40,80,.06); }
+.ciber-card h3{ margin:0 0 6px; color:#0f1b2d; font-weight:800; }
+.ciber-badges{ margin:4px 0 14px; display:flex; flex-wrap:wrap; gap:8px; }
+.ciber-pill{ display:inline-block; font-size:12px; font-weight:700; letter-spacing:.02em; padding:5px 11px; border-radius:999px; }
+.pill-critica{ background:#fde8e8; color:#c0392b; }
+.pill-alta{ background:#fff0e0; color:#b45309; }
+.pill-cve{ background:#eef2f8; color:#475569; font-family:ui-monospace,Menlo,monospace; }
+.pill-cvss{ background:#0f1b2d; color:#fff; }
+.ciber-card .rows{ margin:12px 0; }
+.ciber-card .rows div{ display:grid; grid-template-columns:150px 1fr; gap:10px; padding:7px 0; border-bottom:1px solid #f0f3f7; }
+.ciber-card .rows dt{ color:#64748b; font-size:13px; font-weight:700; margin:0; }
+.ciber-card .rows dd{ margin:0; color:#1f2933; }
+@media(max-width:520px){ .ciber-card .rows div{ grid-template-columns:1fr; gap:2px; } }
+.ciber-action{ background:#e8f6ee; border:1px solid #cdeedd; border-radius:10px; padding:12px 16px; margin-top:12px; color:#14543a; font-size:14px; }
+.ciber-action strong{ color:#0d7a5f; }
+.ciber-h2{ color:#0f1b2d; font-weight:800; margin:40px 0 6px; border-left:4px solid #1877e6; padding-left:12px; }
+.ciber-note{ color:#64748b; font-size:13px; margin-top:28px; border-top:1px solid #e6ecf4; padding-top:16px; }
+.ciber-cta{ background:linear-gradient(120deg,#0d5bc4,#1e90e8); color:#fff; border-radius:16px; padding:28px; text-align:center; margin:36px 0 10px; }
+.ciber-cta h3{ color:#fff; margin:0 0 8px; }
+.ciber-cta p{ color:rgba(255,255,255,.9); margin:0 0 16px; }
+.ciber-cta a{ display:inline-block; background:#fff; color:#0d5bc4; font-weight:700; padding:12px 26px; border-radius:999px; text-decoration:none; }
+</style>
+</head>
+
+<body>
+
+<div id="header-container"></div>
+
+<script>
+fetch("header.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("header-container").innerHTML = html;
+    document.getElementById("page-title").innerText = "Informe de Ciberseguridad";
+    document.getElementById("page-icon-img").src = "images/cert.svg";
+  });
+</script>
+
+<div id="page-content" class="container-fluid">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="content-holder">
+                  <div class="ciber-wrap">
+
+                    <h2 style="margin-top:0">Cierre de 2026: un trimestre histórico de vulnerabilidades críticas</h2>
+                    <p class="ciber-meta">Publicado por Exxalink S.A.S. &middot; Diciembre de 2026</p>
+
+                    <p class="ciber-lead">El último trimestre de 2026 ha sido uno de los más intensos que se recuerdan en materia de seguridad para servidores web. En pocas semanas se publicaron fallos críticos de ejecución remota de código en <strong>PHP</strong>, <strong>Node.js</strong> y <strong>Java</strong>, un fallo de severidad máxima en <strong>GitLab</strong> y un grave ataque a la cadena de suministro a través del paquete <strong>LiteLLM</strong>. Este informe resume lo ocurrido, qué significa para tu sitio y qué estamos haciendo —y qué debes hacer tú— para mantener tus servicios protegidos.</p>
+
+                    <div class="ciber-tldr">
+                      <h4>Resumen rápido</h4>
+                      <ul>
+                        <li><strong>PHP2Shell</strong> (CVE-2026-109618 / CVE-2026-109619): ejecución remota de código en PHP. Ya incluido en el catálogo de vulnerabilidades explotadas de CISA.</li>
+                        <li><strong>Node.js</strong>: fallo crítico en el decodificador Brotli (CVE-2026-111497) y evasión de validación de certificados TLS.</li>
+                        <li><strong>Java</strong>: alerta de emergencia de Oracle en el componente TLS (CVE-2026-91403) y "Java4Shell" (CVE-2026-114938).</li>
+                        <li><strong>GitLab</strong>: vulnerabilidad con la máxima puntuación posible, CVSS 10.0 (CVE-2026-110264).</li>
+                        <li><strong>Cadena de suministro</strong>: el paquete LiteLLM fue troyanizado para robar credenciales, claves SSH y secretos en la nube.</li>
+                        <li><strong>Acción recomendada</strong>: mantén tu PHP en una versión soportada y parcheada, activa el SSL, usa contraseñas fuertes con 2FA y conserva respaldos.</li>
+                      </ul>
+                    </div>
+
+                    <h3 class="ciber-h2">1. PHP2Shell — ejecución remota de código en PHP</h3>
+                    <div class="ciber-card">
+                      <h3>PHP2Shell</h3>
+                      <div class="ciber-badges">
+                        <span class="ciber-pill pill-critica">Severidad crítica</span>
+                        <span class="ciber-pill pill-cvss">CVSS 9.2</span>
+                        <span class="ciber-pill pill-cve">CVE-2026-109618</span>
+                        <span class="ciber-pill pill-cve">CVE-2026-109619</span>
+                      </div>
+                      <p>Dos fallos en el intérprete de PHP —uno por el manejo incorrecto de errores de falta de memoria y otro por el uso de memoria ya liberada (use-after-free)— pueden permitir que un atacante <strong>ejecute código en el servidor sin necesidad de autenticarse</strong>, a través de peticiones web. Es el tipo de fallo más peligroso para un servidor de hosting. CISA lo añadió a su catálogo de vulnerabilidades explotadas activamente el 26 de octubre de 2026 y pidió parchear de inmediato.</p>
+                      <div class="rows">
+                        <div><dt>Afecta a</dt><dd>PHP 8.2, 8.3, 8.4 y 8.5 (versiones anteriores a los parches).</dd></div>
+                        <div><dt>Corregido en</dt><dd>PHP 8.5.12, 8.4.27, 8.3.36 y 8.2.35.</dd></div>
+                        <div><dt>Matiz</dt><dd>Según los mantenedores de PHP, las rutas de ataque críticas suelen requerir configuraciones no estándar o poco habituales; aun así, debe tratarse como prioritario.</dd></div>
+                      </div>
+                      <div class="ciber-action"><strong>Qué hacemos en Exxalink:</strong> nuestros servidores compartidos se mantienen en versiones de PHP parcheadas. <strong>Qué debes hacer tú:</strong> si tu sitio fija una versión antigua de PHP, cámbiala desde el <em>MultiPHP Manager</em> de cPanel a una versión soportada y actualizada. Ten en cuenta que <strong>PHP 8.2 llega a su fin de vida el 31 de diciembre de 2026</strong>: planifica migrar a 8.3 o superior.</div>
+                    </div>
+
+                    <h3 class="ciber-h2">2. Node.js — RCE en el decodificador Brotli y TLS</h3>
+                    <div class="ciber-card">
+                      <h3>Node.js (actualización de octubre y noviembre de 2026)</h3>
+                      <div class="ciber-badges">
+                        <span class="ciber-pill pill-critica">Severidad crítica</span>
+                        <span class="ciber-pill pill-cve">CVE-2026-111497</span>
+                      </div>
+                      <p>La actualización de octubre de Node.js corrigió diez fallos, cuatro de ellos críticos. El más grave, <strong>CVE-2026-111497</strong>, es una escritura fuera de límites en el decodificador <strong>Brotli</strong> que puede derivar en ejecución de código: afecta a cualquier componente que descomprima datos Brotli (clientes HTTP, servidores y proxies). Se corrigieron además dos fallos que permitían <strong>saltarse la validación del nombre de host en certificados TLS</strong>. El 11 de noviembre llegó una segunda tanda de parches.</p>
+                      <div class="rows">
+                        <div><dt>Corregido en</dt><dd>Node.js 26.12.1, 24.22.1 y 22.23.4 (y posteriores).</dd></div>
+                        <div><dt>Importante</dt><dd>Actualizar el runtime de Node.js <strong>no actualiza las dependencias (npm)</strong> de tu aplicación: también hay que auditar y actualizar los paquetes de cada proyecto.</dd></div>
+                      </div>
+                      <div class="ciber-action"><strong>Si tienes aplicaciones Node.js</strong> (en VPS o servidor dedicado), actualiza a la versión parcheada de tu rama, reinicia el servicio y ejecuta una auditoría de dependencias (<code>npm audit</code>).</div>
+                    </div>
+
+                    <h3 class="ciber-h2">3. Java — alerta de emergencia de Oracle y "Java4Shell"</h3>
+                    <div class="ciber-card">
+                      <h3>Oracle Java (JSSE / TLS)</h3>
+                      <div class="ciber-badges">
+                        <span class="ciber-pill pill-critica">Severidad crítica</span>
+                        <span class="ciber-pill pill-cvss">CVSS 9.1</span>
+                        <span class="ciber-pill pill-cve">CVE-2026-91403</span>
+                      </div>
+                      <p>Oracle publicó una <strong>alerta de seguridad fuera de ciclo</strong> para un fallo crítico en el componente <strong>JSSE</strong> (el que gestiona TLS en Java): un atacante remoto no autenticado podría acceder o modificar datos sensibles. El origen es que el JDK seguía confiando en un conjunto de certificados intermedios de la CA eMudhra que habían sido comprometidos.</p>
+                      <div class="rows">
+                        <div><dt>Afecta a</dt><dd>Java SE 8u511, 11.0.33, 17.0.21, 21.0.13, 25.0.5, 27.0.1 y versiones de GraalVM.</dd></div>
+                        <div><dt>Nota</dt><dd>La actualización trimestral no corrige este fallo: requiere aplicar el parche de la alerta por separado.</dd></div>
+                      </div>
+                    </div>
+                    <div class="ciber-card">
+                      <h3>Java4Shell</h3>
+                      <div class="ciber-badges">
+                        <span class="ciber-pill pill-critica">Severidad crítica</span>
+                        <span class="ciber-pill pill-cve">CVE-2026-114938</span>
+                      </div>
+                      <p>En el boletín de seguridad de Oracle del 17 de noviembre apareció <strong>"Java4Shell"</strong>, un desbordamiento de búfer en la librería estándar de <strong>Base64</strong> de Java. Un dato Base64 manipulado puede bloquear la JVM y permitir ejecución remota de código sin autenticación. El ataque apunta a procesos Java en procesadores x86-64 con instrucciones AVX-512 VBMI.</p>
+                      <div class="rows">
+                        <div><dt>Corregido en</dt><dd>Java SE 17.0.21.1, 21.0.13.1, 25.0.5.1, 27.0.1.1 (y 8u513-perf).</dd></div>
+                      </div>
+                      <div class="ciber-action"><strong>Si ejecutas aplicaciones Java</strong>, aplica el parche de la alerta de Oracle y actualiza a las versiones corregidas.</div>
+                    </div>
+
+                    <h3 class="ciber-h2">4. GitLab — vulnerabilidad de severidad máxima</h3>
+                    <div class="ciber-card">
+                      <h3>GitLab (Community y Enterprise)</h3>
+                      <div class="ciber-badges">
+                        <span class="ciber-pill pill-critica">Severidad crítica</span>
+                        <span class="ciber-pill pill-cvss">CVSS 10.0</span>
+                        <span class="ciber-pill pill-cve">CVE-2026-110264</span>
+                      </div>
+                      <p>GitLab corrigió una vulnerabilidad con la <strong>máxima puntuación posible (CVSS 10.0)</strong> que afecta tanto a la edición Community como a la Enterprise. Si administras una instancia propia de GitLab, actualízala sin demora a la versión parcheada.</p>
+                    </div>
+
+                    <h3 class="ciber-h2">5. Cadena de suministro — el caso LiteLLM</h3>
+                    <div class="ciber-card">
+                      <h3>LiteLLM troyanizado (grupo TeamPCP)</h3>
+                      <div class="ciber-badges">
+                        <span class="ciber-pill pill-alta">Robo de credenciales</span>
+                      </div>
+                      <p>El popular paquete <strong>LiteLLM</strong> fue comprometido en dos ocasiones durante 2026 (en marzo y de nuevo en octubre) y publicado con código malicioso en los repositorios PyPI y Docker. El malware robaba <strong>claves SSH, credenciales de la nube, secretos de Kubernetes, archivos .env, credenciales de Git y claves GPG</strong>. Según los análisis, el incidente afectó a cerca de 2.500 organizaciones.</p>
+                      <p>La lección es clara: una dependencia de confianza puede convertirse en la puerta de entrada. Nunca instales paquetes sin verificar su origen y, ante cualquier sospecha, <strong>rota todas las credenciales</strong> accesibles desde el entorno afectado.</p>
+                    </div>
+
+                    <h3 class="ciber-h2">6. Panorama general: un año récord de ransomware</h3>
+                    <p class="ciber-lead">Más allá de las vulnerabilidades técnicas, 2026 ha sido un año récord en ataques de <strong>ransomware</strong>, con un tercer trimestre que marcó el mayor número de ataques reclamados de la historia. Una tendencia creciente es la <strong>extorsión sin cifrado</strong>: los atacantes roban los datos y amenazan con publicarlos, sin llegar a cifrar los sistemas. Varias de las mayores brechas del año siguieron este patrón. El robo de credenciales y el phishing continúan siendo la vía de entrada más común.</p>
+
+                    <h3 class="ciber-h2">Recomendaciones para proteger tu servicio</h3>
+                    <div class="ciber-card">
+                      <div class="rows">
+                        <div><dt>PHP actualizado</dt><dd>Usa una versión de PHP soportada y parcheada (MultiPHP Manager). Evita versiones en fin de vida.</dd></div>
+                        <div><dt>SSL siempre activo</dt><dd>Cifra todo el tráfico de tu sitio con un certificado SSL y fuerza HTTPS.</dd></div>
+                        <div><dt>Contraseñas y 2FA</dt><dd>Contraseñas largas y únicas para cPanel, correo, FTP y el Área de Cliente; activa la verificación en dos pasos.</dd></div>
+                        <div><dt>Actualiza tu CMS</dt><dd>Mantén al día el núcleo, los temas y los plugins de WordPress, Joomla, Moodle, etc.; elimina los que no uses.</dd></div>
+                        <div><dt>Respaldos</dt><dd>Conserva copias de seguridad recientes y verifica que se puedan restaurar.</dd></div>
+                        <div><dt>Dependencias</dt><dd>Audita las dependencias de tus aplicaciones (npm, Composer, pip) y vigila la cadena de suministro.</dd></div>
+                        <div><dt>Mínimos privilegios</dt><dd>Evita permisos 0777 y revisa periódicamente los accesos y las cuentas activas.</dd></div>
+                      </div>
+                    </div>
+
+                    <div class="ciber-cta">
+                      <h3>¿Dudas sobre la seguridad de tu sitio?</h3>
+                      <p>Nuestro equipo mantiene los servidores parcheados y monitoreados 24/7. Si necesitas ayuda para actualizar PHP, migrar a un VPS o revisar tu sitio, escríbenos.</p>
+                      <a href="https://my.exxalink.com/submitticket.php" target="_blank" rel="noopener">Abrir un ticket de soporte</a>
+                    </div>
+
+                    <p class="ciber-note">Este informe tiene carácter informativo y resume vulnerabilidades divulgadas públicamente durante 2026. Las puntuaciones, versiones e identificadores (CVE) provienen de avisos de los fabricantes y de organismos como CISA; recomendamos contrastar siempre con los avisos oficiales de PHP, Node.js, Oracle, GitLab y CISA antes de tomar decisiones. &mdash; Exxalink S.A.S.</p>
+
+                  </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="footer-container"></div>
+
+<script>
+fetch("footer.html")
+    .then(response => response.text())
+    .then(data => {
+        document.getElementById("footer-container").innerHTML = data;
+    });
+</script>
+<script src="js/jquery.min.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script src="js/bootstrap-slider.min.js"></script>
+<script src="js/slick.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
